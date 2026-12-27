@@ -1,5 +1,5 @@
 // แต่งแสงและสีผิวของคนในภาพสด: วัดแสงที่ใบหน้า > ยกความสว่าง > ผิวเนียนนุ่ม > สีสดใส
-import { CONFIG } from './config.js?v=261228013406';
+import { CONFIG } from './config.js?v=261228014307';
 
 export const STEPS = 4;
 let step = 0;

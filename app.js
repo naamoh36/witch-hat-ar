@@ -1,7 +1,7 @@
-import { ACTORS, CONFIG, HAT, SCENES } from './config.js?v=261228013406';
-import { loadVision, resetTracking, track, handUp } from './vision.js?v=261228013406';
-import { measureLight, changeLight, STEPS } from './portrait.js?v=261228013406';
-import { renderScene, FRAME, frameRatio, artReady, hitDino, getDino, knobOf, setDino, keepLayout, resetLayout, customised, usesMask, pickScene, isChosen, toggleActor, hatCount, setHats, freshStart, dropHat, hideActors } from './scene.js?v=261228013406';
+import { ACTORS, CONFIG, HAT, SCENES } from './config.js?v=261228014307';
+import { loadVision, resetTracking, track, handUp } from './vision.js?v=261228014307';
+import { measureLight, changeLight, STEPS } from './portrait.js?v=261228014307';
+import { renderScene, FRAME, frameRatio, artReady, hitDino, getDino, knobOf, setDino, keepLayout, resetLayout, customised, usesMask, pickScene, isChosen, toggleActor, hatCount, setHats, freshStart, dropHat, hideActors } from './scene.js?v=261228014307';
 
 const $ = (s) => document.querySelector(s);
 const pages = ['home', 'scenes', 'play', 'result'];

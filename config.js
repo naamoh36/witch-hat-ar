@@ -19,12 +19,15 @@ export const CONFIG = {
 
 // ฉากให้เลือกก่อนถ่าย: เปลี่ยนรูปได้โดยวางไฟล์ใน assets แล้วแก้ชื่อ (แนะนำ 2000x1125 .webp)
 // thumb = รูปเล็กในหน้าเลือก, center = จุดกึ่งกลางที่ใช้ครอป (0-1)
-// logo = ตำแหน่งโลโก้ที่ฝังในรูป [ซ้าย, บน, กว้าง, สูง] เป็นสัดส่วน ไม่ต้องใส่ถ้ารูปไม่มีโลโก้
+// logo = ตำแหน่งโลโก้ที่ฝังในรูป [ซ้าย, บน, กว้าง, สูง] เป็นสัดส่วน ไม่ต้องใส่ถ้ารูปไม่มีโลโก้ แอปวางโลโก้ให้เองทุกฉาก
 export const SCENES = [
   { id: 'crystal', name: 'ถ้ำคริสตัล', img: 'cave.webp', thumb: 'thumb-crystal.webp', center: .57, logo: [.435, 0, .29, .5] },
   { id: 'lava', name: 'ถ้ำลาวา', img: 'scene-lava.webp', thumb: 'thumb-lava.webp', center: .57, logo: [.435, 0, .29, .5] },
   { id: 'jungle', name: 'ถ้ำมรกต', img: 'scene-jungle.webp', thumb: 'thumb-jungle.webp', center: .57, logo: [.435, 0, .29, .5] },
   { id: 'candy', name: 'ถ้ำกุหลาบ', img: 'scene-candy.webp', thumb: 'thumb-candy.webp', center: .57, logo: [.435, 0, .29, .5] },
+  { id: 'starroom', name: 'ห้องแห่งดวงดาว', img: 'scene-starroom.webp', thumb: 'thumb-starroom.webp', center: .55 },
+  { id: 'rainbow', name: 'ป่าสายรุ้ง', img: 'scene-rainbow.webp', thumb: 'thumb-rainbow.webp', center: .52 },
+  { id: 'night', name: 'ป่ายามค่ำคืน', img: 'scene-night.webp', thumb: 'thumb-night.webp', center: .53 },
 ];
 
 // ตัวละครที่เลือกได้ (id ตรงกับ CAST) start = เลือกไว้ให้ตั้งแต่แรก

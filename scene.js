@@ -1,6 +1,6 @@
-import { ACTORS, CAST, ENTER, HAT, HAT_SPOTS, SCENES } from './config.js?v=261228013406';
-import { hatPic, isWorn, adjusted, takeOff, wornBox, adjustWorn, pulledOff, followHeads, matchLight, drawWorn } from './hat.js?v=261228013406';
-import { paintPortrait } from './portrait.js?v=261228013406';
+import { ACTORS, CAST, ENTER, HAT, HAT_SPOTS, SCENES } from './config.js?v=261228014307';
+import { hatPic, isWorn, adjusted, takeOff, wornBox, adjustWorn, pulledOff, followHeads, matchLight, drawWorn } from './hat.js?v=261228014307';
+import { paintPortrait } from './portrait.js?v=261228014307';
 
 const load = (src) => { const i = new Image(); i.src = src; return i; };
 const logo = load('./assets/logo.webp');
@@ -227,10 +227,10 @@ function sparkles(ctx, W, H, t, joy) {
 }
 
 /* ---------- กรอบรูป: ฉากอยู่ชั้นหลัง ภาพกล้องจริงซ้อนด้านหน้า ---------- */
-// ระยะเป็นพิกเซลของรูปที่บันทึก (กว้าง width) ขอบซ้าย ขวา ล่าง เท่ากัน / top = ที่ว่างให้โลโก้
+// ระยะเป็นพิกเซลของรูปที่บันทึก (กว้าง width) ขอบซ้าย ขวา ล่าง เท่ากัน / top = ช่องฉากด้านบน, logo = ความสูงโลโก้ (ต้องน้อยกว่า top โลโก้จึงไม่ล้ำกรอบ)
 export const FRAME = {
-  portrait: { width: 1500, edge: 60, top: 352, logo: 450 },
-  landscape: { width: 2000, edge: 60, top: 220, logo: 300 },
+  portrait: { width: 1500, edge: 60, top: 352, logo: 290 },
+  landscape: { width: 2000, edge: 60, top: 220, logo: 170 },
 };
 // ภาพกล้องไม่ถูกตัดซ้ายขวาเลย คนริมภาพจึงไม่หลุด ตัดได้เฉพาะบนล่างเมื่อภาพสูงเกินกรอบ
 const shownRatio = (wide, camera) => wide ? Math.max(camera, 4 / 3) : Math.max(camera, .68);
@@ -243,9 +243,15 @@ export function windowOf(W, H, camera) {
   const f = FRAME[modeOf(W, H)], u = W / f.width, w = W - f.edge * 2 * u, h = w / shownRatio(W > H, camera);
   return { x: f.edge * u, y: H - f.edge * u - h, w, h }; // ชิดล่างเสมอ ที่เหลือเป็นของโลโก้
 }
-function drawLogo(ctx, W, H) {
-  const f = FRAME[modeOf(W, H)], u = W / f.width, h = f.logo * u, w = h * logo.width / logo.height;
-  ctx.drawImage(logo, (W - w) / 2, 17 * u, w, h);
+// โลโก้อยู่กึ่งกลางช่องฉากเหนือกรอบรูป (band = ความสูงช่อง) ใช้กับทุกฉาก
+function drawLogo(ctx, W, H, band) {
+  const f = FRAME[modeOf(W, H)], h = Math.min(f.logo * W / f.width, band * .86), w = h * logo.width / logo.height;
+  ctx.drawImage(logo, (W - w) / 2, (band - h) / 2, w, h);
+}
+// หน้าแรก: ฉากที่ไม่มีโลโก้ในรูปใช้โลโก้แยก
+function homeLogo(ctx, W, H) {
+  const w = Math.min(W * .74, H * .36 * logo.width / logo.height), h = w * logo.height / logo.width;
+  ctx.drawImage(logo, (W - w) / 2, H * .035, w, h);
 }
 
 let drawn = null;
@@ -268,7 +274,7 @@ function develop(src, mask, scale, stamp) {
   drawn = stamp ?? null;
 }
 
-// ลำดับชั้น: ฉาก > ภาพกล้องจริง > ไดโนเสาร์แถวหลัง > คน > ไดโนเสาร์แถวหน้า > โลโก้
+// ลำดับชั้น: ฉาก > โลโก้ > กรอบและภาพกล้องจริง > ไดโนเสาร์แถวหลัง > คน > หมวกและไดโนเสาร์แถวหน้า
 export function renderScene(ctx, W, H, { src, mask, people = [], joy = 0, t, home, stamp, held, picked, unit = 1 }) {
   if (!home) {
     camera = { width: src.width, height: src.height };
@@ -284,7 +290,7 @@ export function renderScene(ctx, W, H, { src, mask, people = [], joy = 0, t, hom
   ctx.save(); ctx.imageSmoothingQuality = 'high';
   drawBack(ctx, W, H, !home);
   sparkles(ctx, W, H, t, joy);
-  if (home) { dinos(false); dinos(true); ctx.restore(); return; }
+  if (home) { if (!back.logo) homeLogo(ctx, W, H); dinos(false); dinos(true); ctx.restore(); return; }
 
   const f = windowOf(W, H, src.width / src.height), line = Math.min(W, H) * .007, r = Math.min(W, H) * .022;
   const onHead = all.filter((c) => c.worn), behind = mask && cast.some((c) => !c.front), sliced = mask && (behind || onHead.length);
@@ -294,12 +300,12 @@ export function renderScene(ctx, W, H, { src, mask, people = [], joy = 0, t, hom
     ctx.save(); ctx.beginPath(); ctx.roundRect(f.x, f.y, f.w, f.h, r); ctx.clip();
     ctx.drawImage(pic, 0, (pic.height - h) / 2, pic.width, h, f.x, f.y, f.w, f.h); ctx.restore();
   };
+  drawLogo(ctx, W, H, f.y - line);
   ctx.save(); ctx.shadowColor = 'rgba(4,1,20,.75)'; ctx.shadowBlur = line * 5; ctx.shadowOffsetY = line * 1.5;
   ctx.fillStyle = '#F6C04A'; ctx.beginPath(); ctx.roundRect(f.x - line, f.y - line, f.w + line * 2, f.h + line * 2, r + line); ctx.fill(); ctx.restore();
   shot(cam);
   dinos(false);
   if (behind) shot(cut);
-  drawLogo(ctx, W, H);
   if (onHead.length) {
     matchLight(cam, stamp === undefined);
     const v = viewOf(W, H);

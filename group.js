@@ -1,5 +1,5 @@
 // โหมดกลุ่ม: ตัดทุกคนในภาพโดยไม่ต้องนับหัว ใช้เมื่อเครื่องตามท่าหาคนไม่ครบ (ยืนไกลหรือหลายคน)
-import { CONFIG } from './config.js?v=261228013406';
+import { CONFIG } from './config.js?v=261228014307';
 
 const TILE = 256, COLS = 96;
 const tile = document.createElement('canvas'); tile.width = tile.height = TILE;

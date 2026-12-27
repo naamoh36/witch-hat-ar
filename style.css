@@ -20,7 +20,8 @@ button,a { font:inherit; color:inherit; cursor:pointer; touch-action:manipulatio
 #scenes { align-items:center; gap:18px; }
 #scenes header { width:100%; max-width:1000px; display:grid; grid-template-columns:56px 1fr 56px; align-items:center; text-align:center; }
 #scenes h2 { font-weight:600; font-size:clamp(1.4rem,6vw,2.1rem); line-height:1.3; }
-#cards { flex:1; min-height:0; width:100%; max-width:1000px; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:minmax(0,1fr); gap:14px; }
+#cards { flex:1; min-height:0; width:100%; max-width:1000px; display:grid; grid-template-columns:1fr 1fr; grid-auto-rows:minmax(104px,1fr); gap:14px; overflow-y:auto; }
+#cards button:last-child:nth-child(odd) { grid-column:span 2; }
 #cards button { position:relative; min-height:0; padding:0; border:3px solid #5A44A8; border-radius:18px; overflow:hidden; background:#241659; transition:transform .1s; }
 #cards button[aria-pressed=true] { border-color:var(--gold); }
 #cards button:active { transform:scale(.97); }
@@ -90,7 +91,7 @@ button,a { font:inherit; color:inherit; cursor:pointer; touch-action:manipulatio
 @media (orientation:landscape) and (max-height:480px) {
   .deck { gap:8px; } .controls { gap:8px; } #cue { font-size:1rem; } .icon { width:44px; height:44px; padding:10px; } #shoot { width:66px; height:66px; } #tip { display:none; } .shape button { padding:0 4px; } .small { min-height:32px; } .chip { min-height:38px; padding:0 9px; font-size:.9rem; } .shape button { min-height:32px; }
   .deck { width:230px; } #mini button { width:38px; height:38px; } .hats button { height:34px; } .tools { flex-direction:row; } .meter { height:6px; } #cue { min-height:1.5em; font-size:.85rem; }
-  #scenes { gap:8px; } #cards { grid-template-columns:repeat(4,1fr); } #cards span { font-size:1.05rem; padding:5px; }
+  #scenes { gap:8px; } #cards { grid-template-columns:repeat(4,1fr); } #cards button:last-child:nth-child(odd) { grid-column:auto; } #cards span { font-size:1.05rem; padding:5px; }
 }
 @media (orientation:portrait) and (max-width:350px) { .icon { width:46px; height:46px; padding:11px; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } #flash.on { animation:none; } }
