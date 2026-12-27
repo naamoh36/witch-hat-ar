@@ -1,5 +1,5 @@
 // หมวกที่สวมอยู่: เกาะศีรษะ หมุนและย่อขยายตามคน แล้วแทรกหัวไว้ระหว่างปีกหลังกับขอบหน้าของหมวก
-import { HAT } from './config.js?v=261228014307';
+import { HAT } from './config.js?v=261228014747';
 
 const pic = new Image(); pic.src = `./assets/${HAT.img}`;
 export const hatPic = pic;

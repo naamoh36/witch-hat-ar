@@ -1,7 +1,7 @@
-import { ACTORS, CONFIG, HAT, SCENES } from './config.js?v=261228014307';
-import { loadVision, resetTracking, track, handUp } from './vision.js?v=261228014307';
-import { measureLight, changeLight, STEPS } from './portrait.js?v=261228014307';
-import { renderScene, FRAME, frameRatio, artReady, hitDino, getDino, knobOf, setDino, keepLayout, resetLayout, customised, usesMask, pickScene, isChosen, toggleActor, hatCount, setHats, freshStart, dropHat, hideActors } from './scene.js?v=261228014307';
+import { ACTORS, CONFIG, HAT, SCENES } from './config.js?v=261228014747';
+import { loadVision, resetTracking, track, handUp } from './vision.js?v=261228014747';
+import { measureLight, changeLight, STEPS } from './portrait.js?v=261228014747';
+import { renderScene, FRAME, frameRatio, artReady, hitDino, getDino, knobOf, setDino, keepLayout, resetLayout, customised, usesMask, pickScene, isChosen, toggleActor, hatCount, setHats, freshStart, dropHat, hideActors } from './scene.js?v=261228014747';
 
 const $ = (s) => document.querySelector(s);
 const pages = ['home', 'scenes', 'play', 'result'];
@@ -27,8 +27,12 @@ function show(next) {
 }
 addEventListener('hashchange', () => show(location.hash.slice(2)));
 $('#back').onclick = $('#home-link').onclick = () => go('home');
-$('#start').onclick = $('#scenes-back').onclick = () => go('play');
-$('#scene').onclick = $('#other').onclick = () => { if (!counting) go('scenes'); };
+// เลือกฉากก่อนเข้ากล้อง และเปลี่ยนระหว่างถ่ายได้ ปุ่มย้อนกลับพากลับหน้าที่มา
+let cameFrom = 'home';
+const toScenes = (from) => { cameFrom = from; go('scenes'); };
+$('#start').onclick = () => toScenes('home');
+$('#scene').onclick = $('#other').onclick = () => { if (!counting) toScenes('play'); };
+$('#scenes-back').onclick = () => go(cameFrom);
 $('#again').onclick = () => go('play');
 $('#switch').onclick = () => { if (counting) return; facing = facing === 'user' ? 'environment' : 'user'; startCamera(); };
 $('#retry').onclick = startCamera;

@@ -1,6 +1,6 @@
-import { ACTORS, CAST, ENTER, HAT, HAT_SPOTS, SCENES } from './config.js?v=261228014307';
-import { hatPic, isWorn, adjusted, takeOff, wornBox, adjustWorn, pulledOff, followHeads, matchLight, drawWorn } from './hat.js?v=261228014307';
-import { paintPortrait } from './portrait.js?v=261228014307';
+import { ACTORS, CAST, ENTER, HAT, HAT_SPOTS, SCENES } from './config.js?v=261228014747';
+import { hatPic, isWorn, adjusted, takeOff, wornBox, adjustWorn, pulledOff, followHeads, matchLight, drawWorn } from './hat.js?v=261228014747';
+import { paintPortrait } from './portrait.js?v=261228014747';
 
 const load = (src) => { const i = new Image(); i.src = src; return i; };
 const logo = load('./assets/logo.webp');
