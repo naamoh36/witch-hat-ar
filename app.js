@@ -1,10 +1,11 @@
-import { ACTORS, CONFIG, HAT, SCENES } from './config.js?v=261227235959';
-import { loadVision, resetTracking, track, handUp } from './vision.js?v=261227235959';
-import { measureLight, changeLight, STEPS } from './portrait.js?v=261227235959';
-import { renderScene, FRAME, frameRatio, artReady, hitDino, getDino, knobOf, setDino, keepLayout, resetLayout, customised, usesMask, pickScene, isChosen, toggleActor, hatCount, setHats, freshStart, dropHat } from './scene.js?v=261227235959';
+import { ACTORS, CONFIG, HAT, SCENES } from './config.js?v=261228003255';
+import { loadVision, resetTracking, track, handUp } from './vision.js?v=261228003255';
+import { dressed, setDressed } from './costume.js?v=261228003255';
+import { measureLight, changeLight, STEPS } from './portrait.js?v=261228003255';
+import { renderScene, FRAME, frameRatio, artReady, hitDino, getDino, knobOf, setDino, keepLayout, resetLayout, customised, usesMask, pickScene, isChosen, toggleActor, hatCount, setHats, freshStart, dropHat, hideActors } from './scene.js?v=261228003255';
 
 const $ = (s) => document.querySelector(s);
-const pages = ['home', 'cast', 'scenes', 'play', 'result'];
+const pages = ['home', 'scenes', 'play', 'result'];
 const video = $('#video'), view = $('#view'), stage = $('#stage');
 const src = document.createElement('canvas');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -18,7 +19,7 @@ function go(next) { if (location.hash === `#/${next}`) show(next); else location
 function show(next) {
   if (!pages.includes(next) || (next === 'result' && !file)) next = 'home';
   page = next;
-  if (next === 'home') { freshStart(); showCast(); }
+  if (next === 'home') { freshStart(); hideActors(); setDressed(false); showCast(); }
   pages.forEach((id) => { $(`#${id}`).hidden = id !== next; });
   clearTimeout(idle);
   counting = 0; $('#count').textContent = '';
@@ -26,9 +27,9 @@ function show(next) {
   armIdle();
 }
 addEventListener('hashchange', () => show(location.hash.slice(2)));
-$('#cast-back').onclick = $('#home-link').onclick = () => go('home');
-$('#start').onclick = $('#scenes-back').onclick = () => go('cast');
-$('#back').onclick = $('#other').onclick = $('#cast-next').onclick = () => go('scenes');
+$('#back').onclick = $('#home-link').onclick = () => go('home');
+$('#start').onclick = $('#scenes-back').onclick = () => go('play');
+$('#scene').onclick = $('#other').onclick = () => { if (!counting) go('scenes'); };
 $('#again').onclick = () => go('play');
 $('#switch').onclick = () => { if (counting) return; facing = facing === 'user' ? 'environment' : 'user'; startCamera(); };
 $('#retry').onclick = startCamera;
@@ -47,7 +48,7 @@ light(0);
 
 function armIdle() {
   clearTimeout(idle);
-  if ((page === 'result' || page === 'scenes' || page === 'cast') && CONFIG.idleResetSeconds) idle = setTimeout(() => go('home'), CONFIG.idleResetSeconds * 1000);
+  if ((page === 'result' || page === 'scenes') && CONFIG.idleResetSeconds) idle = setTimeout(() => go('home'), CONFIG.idleResetSeconds * 1000);
 }
 addEventListener('pointerdown', armIdle);
 
@@ -65,23 +66,23 @@ function choose(id) {
   for (const b of $('#cards').children) b.setAttribute('aria-pressed', b.dataset.id === id);
 }
 
-/* ---------- เลือกตัวละคร: หน้าเลือก และแถบเล็กในหน้ากล้อง ใช้รายการเดียวกัน ---------- */
-const actorButton = (a, named) => {
+/* ---------- แถบตัวละคร หมวก และชุดในหน้ากล้อง ---------- */
+const actorButton = (a) => {
   const b = document.createElement('button'), pic = new Image();
-  pic.src = `./assets/${a.img}`; pic.alt = named ? '' : a.name; b.append(pic);
-  if (named) { const n = document.createElement('span'); n.textContent = a.name; b.append(n); }
+  pic.src = `./assets/${a.img}`; pic.alt = a.name; b.append(pic);
   b.dataset.id = a.id;
-  b.onclick = () => { if (counting) return; toggleActor(a.id); picked = null; showCast(); showReset(); };
+  b.onclick = () => { if (counting) return; toggleActor(a.id); tell(isChosen(a.id) ? `${a.name} มาแล้ว` : `${a.name} ออกไปแล้ว`); picked = null; showCast(); showReset(); };
   return b;
 };
-$('#actors').append(...ACTORS.map((a) => actorButton(a, true)));
-$('#mini').append(...ACTORS.map((a) => actorButton(a, false)));
+$('#mini').append(...ACTORS.map(actorButton));
 function showCast() {
-  for (const b of document.querySelectorAll('#actors button, #mini button')) b.setAttribute('aria-pressed', isChosen(b.dataset.id));
+  for (const b of document.querySelectorAll('#mini button')) b.setAttribute('aria-pressed', isChosen(b.dataset.id));
+  $('#gown').setAttribute('aria-pressed', dressed());
   const n = hatCount();
   $('#hats').textContent = `หมวก ${n}`; $('#hat-less').disabled = !n; $('#hat-more').disabled = n >= HAT.max;
 }
 const hatsBy = (d) => { if (counting) return; setHats(hatCount() + d); picked = null; showCast(); showReset(); };
+$('#gown').onclick = () => { if (counting) return; setDressed(!dressed()); showCast(); tell(dressed() ? 'ใส่ชุดแม่มดแล้ว' : 'ถอดชุดแล้ว'); };
 $('#hat-less').onclick = () => hatsBy(-1);
 $('#hat-more').onclick = () => hatsBy(1);
 

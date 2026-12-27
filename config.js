@@ -30,9 +30,9 @@ export const SCENES = [
 // ตัวละครที่เลือกได้ (id ตรงกับ CAST) start = เลือกไว้ให้ตั้งแต่แรก
 export const ACTORS = [
   { id: 'blue', name: 'Buga Buga', img: 'dino-blue.webp', start: true },
-  { id: 'pink', name: 'Kimby', img: 'dino-pink.webp' },
-  { id: 'orange', name: 'Koco', img: 'dino-orange.webp' },
-  { id: 'grey', name: 'Johnny', img: 'dino-grey.webp' },
+  { id: 'pink', name: 'Kimby', img: 'dino-pink.webp', start: true },
+  { id: 'orange', name: 'Koco', img: 'dino-orange.webp', start: true },
+  { id: 'grey', name: 'Johnny', img: 'dino-grey.webp', start: true },
 ];
 
 // หมวก: ภาพต้องพื้นใสและเว้นช่องใบหน้าไว้ / small, big = ย่อขยายได้กี่เท่าของขนาดตั้งต้น
@@ -41,12 +41,27 @@ export const HAT = {
   img: 'hat.webp', start: 1, max: 6, small: .3, big: 4,
   hole: { x: .5, y: .7895, rx: .193, ry: .104 },
   fit: 3.2,     // ความกว้างหมวกเทียบกับความกว้างหัว (มากขึ้น = หมวกใหญ่ขึ้น)
+  snug: 1.02,   // ช่องสวมเทียบกับความกว้างผมจริงที่วัดได้ (น้อยลง = หมวกรัดขึ้น)
   lift: .2,     // ความสูงของช่องสวมเหนือระดับตา (มากขึ้น = สวมสูงขึ้น)
   reach: 1.4,   // เข้าใกล้หมวกแค่ไหนจึงสวมให้เอง (เท่าของความกว้างหัว)
   letGo: 1.8,   // ลากห่างจากหัวแค่ไหนจึงถอดออก
   shade: .75,   // ความเข้มของเงาหมวกบนใบหน้า
   tint: .15,    // หมวกรับสีแสงของห้องแค่ไหน (0 = ไม่รับ)
 };
+// ชุดแม่มด: จุดต่าง ๆ เป็นสัดส่วนของภาพ gown (left, right = ข้อไหล่, hip = ระดับสะโพก, neck = ช่องคอ) ส่วน sleeve ใช้เป็นลายผ้าของแขน
+export const COSTUME = {
+  gown: 'gown.webp', sleeve: 'sleeve.webp',
+  left: { x: .355, y: .079 }, right: { x: .649, y: .079 }, hip: .327,
+  neck: { l: .449, r: .557, top: .008, v: .041 },
+  axis: 669,       // แกนกลางของภาพชุด (พิกเซล)
+  fit: 1.1,        // ความกว้างชุดเทียบกับช่วงไหล่ (มากขึ้น = คลุมเสื้อเดิมมิดขึ้น)
+  waist: .28,      // ขยายเอวของชุดให้คลุมเสื้อเดิม (0 = ตามแบบ)
+  sleeveWide: 1,   // ความหนาของแขนเสื้อ
+  bell: .8,        // ความยาวชายแขนทรงระฆัง (0 = แขนเสื้อเข้ารูป ไม่มีชาย)
+  bellWide: .7,    // ความบานของชายแขนเมื่อแขนห้อยลง
+};
+// ไดโนเสาร์วิ่งเข้ามาเมื่อกล้องเจอคน: gap = ห่างกันตัวละกี่วินาที, run = วิ่งนานเท่าไร, wait = ไม่เจอใครเลยก็เข้ามาเองเมื่อครบกี่วินาที
+export const ENTER = { gap: .35, run: 1.3, wait: 8 };
 // จุดลอยตั้งต้นของหมวกแต่ละใบ (เรียงตามลำดับที่เพิ่ม)
 export const HAT_SPOTS = {
   portrait: [[.5, .5], [.25, .46], [.75, .46], [.38, .66], [.64, .66], [.5, .36]].map(([x, foot]) => ({ x, foot, h: .17 })),

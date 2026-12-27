@@ -1,6 +1,7 @@
-import { ACTORS, CAST, HAT, HAT_SPOTS, SCENES } from './config.js?v=261227235959';
-import { hatPic, isWorn, adjusted, takeOff, wornBox, adjustWorn, pulledOff, followHeads, matchLight, drawWorn } from './hat.js?v=261227235959';
-import { paintPortrait } from './portrait.js?v=261227235959';
+import { ACTORS, CAST, ENTER, HAT, HAT_SPOTS, SCENES } from './config.js?v=261228003255';
+import { hatPic, isWorn, adjusted, takeOff, wornBox, adjustWorn, pulledOff, followHeads, matchLight, drawWorn } from './hat.js?v=261228003255';
+import { dressed, wearCostume } from './costume.js?v=261228003255';
+import { paintPortrait } from './portrait.js?v=261228003255';
 
 const load = (src) => { const i = new Image(); i.src = src; return i; };
 const logo = load('./assets/logo.webp');
@@ -11,7 +12,28 @@ const picOf = (id) => isHat(id) ? hatPic : dino[id];
 /* ---------- ใครอยู่ในภาพบ้าง ---------- */
 let chosen = new Set(), hats = 0;
 export const isChosen = (id) => chosen.has(id);
-export function toggleActor(id) { if (!chosen.delete(id)) chosen.add(id); }
+export function toggleActor(id) { if (chosen.delete(id)) leave(id); else { chosen.add(id); if (opened) enter(id); } }
+
+/* ---------- วิ่งเข้าออก ---------- */
+const moves = {}; // id -> { from: เวลาเริ่ม, into: วิ่งเข้าหรือออก }
+let opened = false, waiting = 0;
+const enter = (id, delay = 0) => { moves[id] = { from: performance.now() + delay * 1000, into: true }; };
+const leave = (id) => { if (opened) moves[id] = { from: performance.now(), into: false }; };
+// เริ่มรอบใหม่: ทุกตัวรออยู่นอกภาพจนกว่ากล้องจะเจอคน
+export function hideActors() { opened = false; waiting = 0; for (const k of Object.keys(moves)) delete moves[k]; }
+function callActors(found) {
+  if (opened) return;
+  const now = performance.now(); waiting ||= now;
+  if (!found && now - waiting < ENTER.wait * 1000) return;
+  opened = true; [...chosen].forEach((id, i) => enter(id, i * ENTER.gap));
+}
+// 0 = อยู่นอกภาพ, 1 = ถึงที่แล้ว
+function arrived(id) {
+  const m = moves[id]; if (!m) return opened && chosen.has(id) ? 1 : 0;
+  const t = clamp((performance.now() - m.from) / 1000 / (ENTER.run * (m.into ? 1 : .7)), 0, 1);
+  if (t === 1 && !m.into) delete moves[id];
+  return m.into ? t : 1 - t;
+}
 export const hatCount = () => hats;
 export function setHats(n) {
   hats = Math.max(0, Math.min(HAT.max, n));
@@ -21,7 +43,7 @@ export function setHats(n) {
 }
 // แขกคนใหม่: ตัวละครและหมวกเริ่มจากค่าตั้งต้น
 export function freshStart() { setHats(0); setHats(HAT.start); chosen = new Set(ACTORS.filter((a) => a.start).map((a) => a.id)); }
-const basesOf = (mode) => [...CAST[mode].filter((c) => chosen.has(c.id)), ...HAT_SPOTS[mode].slice(0, hats).map((c, n) => ({ ...c, id: `hat${n}`, front: true, hat: true }))];
+const basesOf = (mode) => [...CAST[mode].filter((c) => chosen.has(c.id) || moves[c.id]), ...HAT_SPOTS[mode].slice(0, hats).map((c, n) => ({ ...c, id: `hat${n}`, front: true, hat: true }))];
 
 // ฉากโหลดเมื่อเลือก ฉากใหม่ยังไม่มาก็ใช้ฉากเดิมไปก่อน
 const backs = {};
@@ -82,7 +104,7 @@ const modeOf = (W, H) => W > H ? 'landscape' : 'portrait';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // มุมหมุนเป็นเรเดียน อยู่ในช่วง -π ถึง π และดูดเข้าท่าตรงเมื่อเอียงไม่ถึง 4 องศา
 const upright = (r) => { const a = Math.atan2(Math.sin(r), Math.cos(r)); return Math.abs(a) < .07 ? 0 : a; };
-export const usesMask = (W, H) => hats > 0 || castFor(W, H).some((c) => !c.front); // หมวกหรือตัวละครอยู่หลังคน จึงต้องตัดตัวคน
+export const usesMask = (W, H) => hats > 0 || dressed() || castFor(W, H).some((c) => !c.front); // หมวกหรือตัวละครอยู่หลังคน จึงต้องตัดตัวคน
 export const customised = (W, H) => adjusted() || basesOf(modeOf(W, H)).some((c) => layout[modeOf(W, H)]?.[c.id]);
 // เรียงตามระดับเท้า ตัวที่ยืนต่ำกว่าอยู่หน้ากว่า
 const castFor = (W, H, home) => (home ? W > H ? CAST.homeWide : CAST.home : basesOf(modeOf(W, H)))
@@ -140,7 +162,7 @@ function drawKnob(ctx, W, H, id, u) {
 }
 // หาตัวละครตรงจุดที่แตะ (x, y เป็นสัดส่วนของภาพ) ตัวที่อยู่หน้าสุดก่อน
 export function hitDino(x, y, W, H) {
-  const order = castFor(W, H), top = [...order.filter((c) => !c.front), ...order.filter((c) => c.front)].reverse();
+  const order = castFor(W, H).filter((c) => c.hat || chosen.has(c.id) && arrived(c.id) === 1), top = [...order.filter((c) => !c.front), ...order.filter((c) => c.front)].reverse();
   return top.find((c) => {
     const m = middle(c, W, H), dx = x * W - m.x, dy = y * H - m.y, s = Math.sin(c.r || 0), k = Math.cos(c.r || 0);
     return Math.abs(dx * k + dy * s) < Math.max(m.w * .46, 22) && Math.abs(dy * k - dx * s) < m.h * .53; // หมุนจุดแตะกลับมาเทียบกับท่าตรง
@@ -150,7 +172,12 @@ export function hitDino(x, y, W, H) {
 function drawDino(ctx, W, H, c, t, joy, home, held) {
   const img = picOf(c.id), i = c.i, { w, h } = sizeOf(c, W, H, home), x = c.x * W, y = c.foot * H;
   if (c.hat) return drawHat(ctx, W, H, c, t, w, h, held === c.id);
-  const r = c.r || 0, hop = Math.abs(Math.sin(t * 5.5 + i * .8)) * h * .09 * joy;
+  const p = home ? 1 : arrived(c.id), far = c.x < .5 ? -1 : 1; // วิ่งเข้าจากขอบที่ใกล้กว่า
+  if (!p) return;
+  const run = p < 1, glide = 1 - (1 - p) ** 2.2, away = run ? (1 - glide) * far * ((far < 0 ? c.x : 1 - c.x) * W + w) : 0;
+  if (run) { ctx.save(); ctx.translate(away, 0); }
+  const step = run ? p * ENTER.run * 15 + i : 0;
+  const r = (c.r || 0) + (run ? -far * .13 * (1 - p) + Math.sin(step) * .07 : 0), hop = run ? Math.abs(Math.sin(step)) * h * .13 : Math.abs(Math.sin(t * 5.5 + i * .8)) * h * .09 * joy;
   // เงาบนพื้นมีเฉพาะตอนยืน ยิ่งเอียงยิ่งจาง
   const stand = Math.max(0, Math.cos(r)) ** 3;
   if (stand > .02) shadow(ctx, x, y - h * .025, w * (.56 - hop / h), .7 * stand);
@@ -164,6 +191,7 @@ function drawDino(ctx, W, H, c, t, joy, home, held) {
   const breathe = Math.sin(t * 2 + i) * .008;
   ctx.scale(1 - breathe, 1 + breathe);
   ctx.drawImage(img, -w / 2, -h, w, h); ctx.restore();
+  if (run) ctx.restore();
 }
 function outline(ctx, W, H, b) {
   ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r);
@@ -223,19 +251,22 @@ function drawLogo(ctx, W, H) {
 
 let drawn = null;
 // ภาพสดทำที่ความละเอียดพอดีจอ และทำใหม่เฉพาะเมื่อกล้องส่งเฟรมใหม่ / ภาพที่บันทึกทำเต็มความละเอียด
-function develop(src, mask, scale, stamp) {
+let pace = 0, seenAt = 0;
+function develop(src, mask, scale, stamp, people) {
   if (stamp !== undefined && stamp === drawn) return;
+  const now = performance.now(); if (stamp !== undefined) { pace += (Math.min(400, now - seenAt) - pace) * .1; seenAt = now; }
   const k = stamp === undefined ? 1 : Math.min(1, 1280 / Math.max(src.width, src.height)), w = Math.round(src.width * k), h = Math.round(src.height * k);
   for (const c of [cam, cut]) if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   paintPortrait(cam.getContext('2d'), src, null, scale);
   if (mask) {
     const c = cut.getContext('2d');
-    if (stamp === undefined) paintPortrait(c, src, mask, scale); // ขอบละเอียดเฉพาะภาพที่บันทึก
+    if (stamp === undefined || pace < 75) paintPortrait(c, src, mask, scale); // ขอบละเอียดตามเส้นผมจริง เครื่องที่ช้าใช้เฉพาะภาพที่บันทึก
     else {
       c.globalCompositeOperation = 'copy'; c.drawImage(cam, 0, 0);
       c.globalCompositeOperation = 'destination-in'; c.drawImage(mask, 0, 0, w, h);
     }
   }
+  wearCostume(src, cam, cut, people, k, Boolean(mask));
   drawn = stamp ?? null;
 }
 
@@ -247,7 +278,8 @@ export function renderScene(ctx, W, H, { src, mask, people = [], joy = 0, t, hom
     followHeads(people, castFor(W, H).filter((c) => c.hat && !c.worn).map((c) => {
       const m = middle(c, W, H), dx = (HAT.hole.x - .5) * m.w, dy = (HAT.hole.y - .5) * m.h, s = Math.sin(c.r || 0), q = Math.cos(c.r || 0);
       return { id: c.id, x: (m.x + dx * q - dy * s - v.x) / v.k, y: (m.y + dx * s + dy * q - v.y) / v.k };
-    }), held, stamp === undefined);
+    }), held, stamp === undefined, mask, src);
+    callActors(people.length > 0);
   }
   const all = castFor(W, H, home), cast = all.filter((c) => !c.worn);
   const dinos = (front) => cast.forEach((c) => { if (Boolean(c.front) === front) drawDino(ctx, W, H, c, t, joy, home, held); });
@@ -257,8 +289,8 @@ export function renderScene(ctx, W, H, { src, mask, people = [], joy = 0, t, hom
   if (home) { dinos(false); dinos(true); ctx.restore(); return; }
 
   const f = windowOf(W, H, src.width / src.height), line = Math.min(W, H) * .007, r = Math.min(W, H) * .022;
-  const onHead = all.filter((c) => c.worn), behind = mask && cast.some((c) => !c.front), sliced = mask && (behind || onHead.length);
-  develop(src, sliced ? mask : null, f.w / src.width, stamp);
+  const onHead = all.filter((c) => c.worn), behind = mask && cast.some((c) => !c.front), sliced = mask && (behind || onHead.length || dressed());
+  develop(src, sliced ? mask : null, f.w / src.width, stamp, people);
   const shot = (pic) => {
     const h = pic.width * f.h / f.w;
     ctx.save(); ctx.beginPath(); ctx.roundRect(f.x, f.y, f.w, f.h, r); ctx.clip();
