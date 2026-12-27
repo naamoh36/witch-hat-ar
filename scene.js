@@ -1,7 +1,6 @@
-import { ACTORS, CAST, ENTER, HAT, HAT_SPOTS, SCENES } from './config.js?v=261228003255';
-import { hatPic, isWorn, adjusted, takeOff, wornBox, adjustWorn, pulledOff, followHeads, matchLight, drawWorn } from './hat.js?v=261228003255';
-import { dressed, wearCostume } from './costume.js?v=261228003255';
-import { paintPortrait } from './portrait.js?v=261228003255';
+import { ACTORS, CAST, ENTER, HAT, HAT_SPOTS, SCENES } from './config.js?v=261228013406';
+import { hatPic, isWorn, adjusted, takeOff, wornBox, adjustWorn, pulledOff, followHeads, matchLight, drawWorn } from './hat.js?v=261228013406';
+import { paintPortrait } from './portrait.js?v=261228013406';
 
 const load = (src) => { const i = new Image(); i.src = src; return i; };
 const logo = load('./assets/logo.webp');
@@ -104,7 +103,7 @@ const modeOf = (W, H) => W > H ? 'landscape' : 'portrait';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // มุมหมุนเป็นเรเดียน อยู่ในช่วง -π ถึง π และดูดเข้าท่าตรงเมื่อเอียงไม่ถึง 4 องศา
 const upright = (r) => { const a = Math.atan2(Math.sin(r), Math.cos(r)); return Math.abs(a) < .07 ? 0 : a; };
-export const usesMask = (W, H) => hats > 0 || dressed() || castFor(W, H).some((c) => !c.front); // หมวกหรือตัวละครอยู่หลังคน จึงต้องตัดตัวคน
+export const usesMask = (W, H) => hats > 0 || castFor(W, H).some((c) => !c.front); // หมวกหรือตัวละครอยู่หลังคน จึงต้องตัดตัวคน
 export const customised = (W, H) => adjusted() || basesOf(modeOf(W, H)).some((c) => layout[modeOf(W, H)]?.[c.id]);
 // เรียงตามระดับเท้า ตัวที่ยืนต่ำกว่าอยู่หน้ากว่า
 const castFor = (W, H, home) => (home ? W > H ? CAST.homeWide : CAST.home : basesOf(modeOf(W, H)))
@@ -252,7 +251,7 @@ function drawLogo(ctx, W, H) {
 let drawn = null;
 // ภาพสดทำที่ความละเอียดพอดีจอ และทำใหม่เฉพาะเมื่อกล้องส่งเฟรมใหม่ / ภาพที่บันทึกทำเต็มความละเอียด
 let pace = 0, seenAt = 0;
-function develop(src, mask, scale, stamp, people) {
+function develop(src, mask, scale, stamp) {
   if (stamp !== undefined && stamp === drawn) return;
   const now = performance.now(); if (stamp !== undefined) { pace += (Math.min(400, now - seenAt) - pace) * .1; seenAt = now; }
   const k = stamp === undefined ? 1 : Math.min(1, 1280 / Math.max(src.width, src.height)), w = Math.round(src.width * k), h = Math.round(src.height * k);
@@ -266,7 +265,6 @@ function develop(src, mask, scale, stamp, people) {
       c.globalCompositeOperation = 'destination-in'; c.drawImage(mask, 0, 0, w, h);
     }
   }
-  wearCostume(src, cam, cut, people, k, Boolean(mask));
   drawn = stamp ?? null;
 }
 
@@ -289,8 +287,8 @@ export function renderScene(ctx, W, H, { src, mask, people = [], joy = 0, t, hom
   if (home) { dinos(false); dinos(true); ctx.restore(); return; }
 
   const f = windowOf(W, H, src.width / src.height), line = Math.min(W, H) * .007, r = Math.min(W, H) * .022;
-  const onHead = all.filter((c) => c.worn), behind = mask && cast.some((c) => !c.front), sliced = mask && (behind || onHead.length || dressed());
-  develop(src, sliced ? mask : null, f.w / src.width, stamp, people);
+  const onHead = all.filter((c) => c.worn), behind = mask && cast.some((c) => !c.front), sliced = mask && (behind || onHead.length);
+  develop(src, sliced ? mask : null, f.w / src.width, stamp);
   const shot = (pic) => {
     const h = pic.width * f.h / f.w;
     ctx.save(); ctx.beginPath(); ctx.roundRect(f.x, f.y, f.w, f.h, r); ctx.clip();

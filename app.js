@@ -1,8 +1,7 @@
-import { ACTORS, CONFIG, HAT, SCENES } from './config.js?v=261228003255';
-import { loadVision, resetTracking, track, handUp } from './vision.js?v=261228003255';
-import { dressed, setDressed } from './costume.js?v=261228003255';
-import { measureLight, changeLight, STEPS } from './portrait.js?v=261228003255';
-import { renderScene, FRAME, frameRatio, artReady, hitDino, getDino, knobOf, setDino, keepLayout, resetLayout, customised, usesMask, pickScene, isChosen, toggleActor, hatCount, setHats, freshStart, dropHat, hideActors } from './scene.js?v=261228003255';
+import { ACTORS, CONFIG, HAT, SCENES } from './config.js?v=261228013406';
+import { loadVision, resetTracking, track, handUp } from './vision.js?v=261228013406';
+import { measureLight, changeLight, STEPS } from './portrait.js?v=261228013406';
+import { renderScene, FRAME, frameRatio, artReady, hitDino, getDino, knobOf, setDino, keepLayout, resetLayout, customised, usesMask, pickScene, isChosen, toggleActor, hatCount, setHats, freshStart, dropHat, hideActors } from './scene.js?v=261228013406';
 
 const $ = (s) => document.querySelector(s);
 const pages = ['home', 'scenes', 'play', 'result'];
@@ -19,7 +18,7 @@ function go(next) { if (location.hash === `#/${next}`) show(next); else location
 function show(next) {
   if (!pages.includes(next) || (next === 'result' && !file)) next = 'home';
   page = next;
-  if (next === 'home') { freshStart(); hideActors(); setDressed(false); showCast(); }
+  if (next === 'home') { freshStart(); hideActors(); showCast(); }
   pages.forEach((id) => { $(`#${id}`).hidden = id !== next; });
   clearTimeout(idle);
   counting = 0; $('#count').textContent = '';
@@ -66,7 +65,7 @@ function choose(id) {
   for (const b of $('#cards').children) b.setAttribute('aria-pressed', b.dataset.id === id);
 }
 
-/* ---------- แถบตัวละคร หมวก และชุดในหน้ากล้อง ---------- */
+/* ---------- แถบตัวละครและหมวกในหน้ากล้อง ---------- */
 const actorButton = (a) => {
   const b = document.createElement('button'), pic = new Image();
   pic.src = `./assets/${a.img}`; pic.alt = a.name; b.append(pic);
@@ -77,12 +76,10 @@ const actorButton = (a) => {
 $('#mini').append(...ACTORS.map(actorButton));
 function showCast() {
   for (const b of document.querySelectorAll('#mini button')) b.setAttribute('aria-pressed', isChosen(b.dataset.id));
-  $('#gown').setAttribute('aria-pressed', dressed());
   const n = hatCount();
   $('#hats').textContent = `หมวก ${n}`; $('#hat-less').disabled = !n; $('#hat-more').disabled = n >= HAT.max;
 }
 const hatsBy = (d) => { if (counting) return; setHats(hatCount() + d); picked = null; showCast(); showReset(); };
-$('#gown').onclick = () => { if (counting) return; setDressed(!dressed()); showCast(); tell(dressed() ? 'ใส่ชุดแม่มดแล้ว' : 'ถอดชุดแล้ว'); };
 $('#hat-less').onclick = () => hatsBy(-1);
 $('#hat-more').onclick = () => hatsBy(1);
 

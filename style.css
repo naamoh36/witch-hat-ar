@@ -52,7 +52,6 @@ button,a { font:inherit; color:inherit; cursor:pointer; touch-action:manipulatio
 .tools { display:flex; justify-content:center; align-items:center; gap:10px; }
 .small { min-height:44px; padding:0 6px; border:0; background:none; font-size:.95rem; text-decoration:underline; text-underline-offset:4px; white-space:nowrap; }
 .chip { min-height:50px; padding:0 14px; border:2px solid #5A44A8; border-radius:14px; background:#241659; white-space:nowrap; }
-.chip[aria-pressed=true] { background:var(--gold); border-color:var(--gold); color:var(--brown); font-weight:600; }
 .shape { display:grid; grid-template-columns:1fr 1fr; padding:3px; border-radius:14px; background:#241659; }
 .shape button { display:flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 16px; border:0; border-radius:11px; background:none; white-space:nowrap; }
 .shape button[aria-pressed=true] { background:var(--gold); color:var(--brown); font-weight:600; }

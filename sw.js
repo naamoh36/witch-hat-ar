@@ -1,5 +1,5 @@
 // ไฟล์ใหญ่ที่ไม่เปลี่ยน: ใช้จากเครื่องก่อน / โค้ดของเว็บ: ใช้ของใหม่จากเน็ตก่อน เน็ตหลุดค่อยใช้ที่เก็บไว้
-const CACHE = 'witchhat-v6'; // เปลี่ยนเลขเมื่อเปลี่ยนรูปใน assets
+const CACHE = 'witchhat-v7'; // เปลี่ยนเลขเมื่อเปลี่ยนรูปใน assets
 const HEAVY = ['https://cdn.jsdelivr.net/npm/@mediapipe/', 'https://storage.googleapis.com/mediapipe-models/', 'https://fonts.gstatic.com/', new URL('assets/', self.registration.scope).href];
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
